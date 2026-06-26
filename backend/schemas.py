@@ -1,7 +1,6 @@
-"""Pydantic request/response şemaları — API'nin sözleşmesi.
+"""Pydantic request/response şemaları — NutriCheck API sözleşmesi.
 
 FastAPI bunları otomatik doğrular ve /docs (Swagger) içinde gösterir.
-Kendi endpoint'lerine göre alanları değiştir.
 """
 
 from __future__ import annotations
@@ -9,12 +8,15 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 
-class ProcessRequest(BaseModel):
-    # TODO: Kullanıcıdan ne alıyorsun? Alanları tanımla.
-    query: str = Field(..., description="İşlenecek girdi (örn. konu, soru, URL)")
+class NutriCheckRequest(BaseModel):
+    barcode: str = Field(..., description="Open Food Facts için ürün barkod numarası")
 
 
-class ProcessResponse(BaseModel):
-    # TODO: Ne döndürüyorsun?
-    result: str = Field(..., description="LLM'in ürettiği sonuç")
-    source_url: str | None = Field(None, description="Kaynak URL (varsa)")
+class NutriCheckResponse(BaseModel):
+    product_name: str = Field(..., description="Ürün adı")
+    nutri_score: str | None = Field(None, description="Nutri-Score değeri")
+    health_summary: str = Field(..., description="Gemini tarafından üretilen beslenme özeti")
+    source_url: str | None = Field(None, description="Open Food Facts ürün sayfası")
+    raw_nutriments: dict[str, float] | None = Field(
+        None, description="Ham besin değerleri (örn. sugar, fat, protein)"
+    )

@@ -1,17 +1,14 @@
-"""Prompt template'leri — iş mantığının 'modele ne sorduğu' burada durur.
+"""Prompt template'leri — NutriCheck için modelin ne sorulduğunu tanımlar.
 
 Template'leri saf string olarak tut, routes.py içinde `.format()` ile doldur.
-Use-case'ine göre yaz.
 """
 
-# TODO: Ana prompt'unu yaz. {content} ve ihtiyacın olan diğer değişkenleri
-# .format() ile dolduracaksın.
 MAIN_PROMPT = (
-    "Aşağıdaki içeriği kullanarak istenen görevi yerine getir.\n\n"
-    "İçerik:\n{content}\n\n"
-    "Görev: {task}"
+    "Aşağıdaki ürün bilgileri ve besin değerleri temel alınarak, "
+    "sıradan bir tüketicinin anlayacağı sade Türkçe açıklama yaz.\n"
+    "Yanıtta sadece ürünün beslenme profili ve Nutri-Score'unu açıkla. "
+    "Sağlık tavsiyesi verme, sadece bilgilendirici bir özet ver.\n"
+    "Eğer bazı değerler eksikse bunu kısa biçimde belirt.\n\n"
+    "Ürün bilgileri:\n{content}\n\n"
+    "Cevabını açık, net ve kısa tut."
 )
-
-# İpucu — Grounding (sadece verilen metne dayan):
-# Modelin uydurmaması için net talimat ver, örn:
-#   "Cevap içerikte yoksa 'Bu bilgi metinde yer almıyor.' de."

@@ -1,11 +1,13 @@
-# GenAI MVP — Başlangıç Şablonu
+# GenAI MVP — NutriCheck 🥗 Demo
 
 > **Python 202: Sıfırdan Production'a GenAI Application Workshop** başlangıç iskeleti.
-> Ücretsiz bir veri kaynağını **Gemini** ile birleştirip, Clean Code / SOLID prensipleriyle
-> yapılandırılmış, **Cloud Run**'da canlı çalışan bir GenAI MVP'si üretmen için hazırlandı.
+> Bu örnekte NutriCheck demo uygulaması için Open Food Facts ve Gemini kullanılıyor.
 
-Bu repo **proje-bağımsız bir iskelettir**. SOLID katmanları ve deploy altyapısı hazır gelir;
-sen sadece "kendi projenin etini" doldurursun.
+Bu repo, NutriCheck projesinin Clean Code ve SOLID prensipleriyle hayata geçirilmesi için
+hazırlandı. `ai_service`, `backend`, `frontend` klasörleri ile deploy altyapısı doğrudan çalışır.
+
+Bu örnekte arayüzden barkod girip `POST /nutri-check` endpoint'ine istek atarak Open Food Facts
+verisini alıp Gemini yorumunu döndüreceksiniz.
 
 ---
 
@@ -46,17 +48,23 @@ sen sadece "kendi projenin etini" doldurursun.
 
 ```bash
 # 1. Sanal ortam
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate      # macOS / Linux
+.\.venv\Scripts\Activate.ps1 # Windows PowerShell
 
 # 2. Bağımlılıklar
 make install            # veya: pip install -r requirements.txt
 
 # 3. API key
-cp .env.example .env    # .env içine GEMINI_API_KEY'ini yaz
+cp .env.example .env    # macOS / Linux
+copy .env.example .env  # Windows PowerShell
+#   .env içine GEMINI_API_KEY'ini yaz
 #   API key: https://aistudio.google.com/apikey (ücretsiz)
 
 # 4. Çalıştır
 make run                # http://localhost:8080
+# veya Windows için:
+# .\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8080
 ```
 
 Açılış kontrolleri:

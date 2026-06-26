@@ -1,5 +1,5 @@
-// Frontend mantığı — fetch ile backend'i çağırır, sonucu render eder.
-// Harici bağımlılık yok, build step yok. Kendi endpoint'ine göre düzenle.
+// Frontend mantığı — fetch ile NutriCheck API'sini çağırır, sonucu render eder.
+// Harici bağımlılık yok, build step yok.
 
 const queryInput = document.getElementById("query");
 const runBtn = document.getElementById("run-btn");
@@ -15,10 +15,18 @@ function showResultHTML(html) {
   resultBox.className = "show";
 }
 
+function formatNutriments(nutriments) {
+  if (!nutriments) return ""
+  const rows = Object.entries(nutriments).map(
+    ([key, value]) => `<div><strong>${key}:</strong> ${value}</div>`
+  )
+  return `<div class="nutri-details"><h3>Ham Besin Değerleri</h3>${rows.join("")}</div>`
+}
+
 async function run() {
-  const query = queryInput.value.trim();
-  if (!query) {
-    showResult("Lütfen bir girdi yaz.", true);
+  const barcode = queryInput.value.trim();
+  if (!barcode) {
+    showResult("Lütfen bir barkod numarası girin.", true);
     return;
   }
 
@@ -26,11 +34,10 @@ async function run() {
   showResult("Çalışıyor...");
 
   try {
-    // TODO: endpoint adını ve gönderdiğin alanları kendi API'ne göre değiştir.
-    const res = await fetch("/process", {
+    const res = await fetch("/nutri-check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query }),
+      body: JSON.stringify({ barcode }),
     });
 
     if (!res.ok) {
@@ -40,11 +47,22 @@ async function run() {
     }
 
     const data = await res.json();
-    // TODO: response alanlarını kendi şemana göre render et.
-    let html = `<div>${data.result ?? ""}</div>`;
-    if (data.source_url) {
-      html += `<div class="source">Kaynak: <a href="${data.source_url}" target="_blank" rel="noopener">${data.source_url}</a></div>`;
+    let html = `
+      <div class="result-header">
+        <h2>${data.product_name}</h2>
+        <p><strong>Nutri-Score:</strong> ${data.nutri_score ?? "Bilinmiyor"}</p>
+      </div>
+      <div class="result-summary">${data.health_summary}</div>
+    `;
+
+    if (data.raw_nutriments) {
+      html += formatNutriments(data.raw_nutriments);
     }
+
+    if (data.source_url) {
+      html += `<div class="source">Kaynak: <a href="${data.source_url}" target="_blank" rel="noopener">Open Food Facts</a></div>`;
+    }
+
     showResultHTML(html);
   } catch (e) {
     showResult("Ağ hatası: " + e.message, true);
